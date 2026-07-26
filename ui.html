@@ -154,6 +154,7 @@
       align-items: center;
       justify-content: center;
       padding: 52px 20px 24px;
+      transition: transform 0.1s ease-out;
     }
 
     .img-layer img {
@@ -455,6 +456,11 @@
       <div class="tag tag-before" id="tagBefore">Before</div>
       <div class="tag tag-after"  id="tagAfter">After</div>
 
+      <div class="zoom-controls">
+        <button class="zoom-btn" id="sliderZoomOut" title="Zoom out">−</button>
+        <button class="zoom-btn" id="sliderZoomIn"  title="Zoom in">+</button>
+      </div>
+
     </div>
   </div>
 
@@ -516,6 +522,29 @@
   sliderWrap.addEventListener("mousedown", function(e) { dragging = true; setPos(posFromEvent(e)); });
   window.addEventListener("mousemove",  function(e) { if (dragging) setPos(posFromEvent(e)); });
   window.addEventListener("mouseup",    function()  { dragging = false; });
+
+  // ── Slider zoom ──
+  var layerBefore = document.getElementById("layer-before");
+  var sliderScale = 1;
+
+  function applySliderZoom() {
+    var t = sliderScale === 1 ? "" : "scale(" + sliderScale + ")";
+    layerBefore.style.transform = t;
+    layerAfter.style.transform  = t;
+  }
+
+  function stepSliderZoom(dir) {
+    var factor = dir > 0 ? 1.3 : 1 / 1.3;
+    sliderScale = Math.max(1, Math.min(8, sliderScale * factor));
+    applySliderZoom();
+  }
+
+  document.getElementById("sliderZoomIn").addEventListener("click",  function(e) { e.stopPropagation(); stepSliderZoom( 1); });
+  document.getElementById("sliderZoomOut").addEventListener("click", function(e) { e.stopPropagation(); stepSliderZoom(-1); });
+  document.getElementById("sliderZoomIn").addEventListener("mousedown",  function(e) { e.stopPropagation(); });
+  document.getElementById("sliderZoomOut").addEventListener("mousedown", function(e) { e.stopPropagation(); });
+
+  sliderWrap.addEventListener("dblclick", function() { sliderScale = 1; applySliderZoom(); });
 
   // Mode switching
   document.getElementById("btnSlider").addEventListener("click", function() {
@@ -734,6 +763,7 @@
       document.getElementById("views").classList.remove("hidden");
 
       setPos(100);
+      sliderScale = 1; applySliderZoom();
       resetZoom(stateLeft);  applyTransform(zoomLeft,  stateLeft);
       resetZoom(stateRight); applyTransform(zoomRight, stateRight);
     }
